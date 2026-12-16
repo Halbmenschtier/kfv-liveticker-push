@@ -1,0 +1,48 @@
+name: Push-Nachrichten
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # alle 5 Minuten (GitHub startet oft einige Minuten später)
+  workflow_dispatch:         # zum Testen: im Reiter „Actions“ von Hand starten
+
+permissions:
+  contents: write            # nur für das Wachhalten (siehe letzter Schritt)
+
+concurrency:
+  group: push
+  cancel-in-progress: false
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: abos-${{ github.run_id }}
+          restore-keys: abos-
+      - id: send
+        run: node send.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      - if: steps.send.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: abos-${{ github.run_id }}-${{ github.run_attempt }}
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung im Repo ab. Alle 50 Tage ein kleiner Commit verhindert das.
+      - name: Wachhalten
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $(( 50 * 86400 )) ]; then
+            date -u > wach.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add wach.txt && git commit -m "Wachhalten" && git push
+          fi

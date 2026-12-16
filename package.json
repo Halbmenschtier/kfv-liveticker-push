@@ -1,0 +1,13 @@
+{
+  "name": "kfv-liveticker-push",
+  "private": true,
+  "type": "module",
+  "description": "Push-Nachrichten für den Liveticker KFV Barnim (GitHub-Cronjob)",
+  "scripts": {
+    "send": "node send.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "web-push": "^3.6.7"
+  }
+}

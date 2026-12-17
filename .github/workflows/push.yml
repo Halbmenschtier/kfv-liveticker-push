@@ -1,11 +1,13 @@
 name: Push-Nachrichten
 on:
   schedule:
-    - cron: '*/5 * * * *'   # alle 5 Minuten (GitHub startet oft einige Minuten später)
+    - cron: '*/5 * * * *'   # alle 5 Minuten (GitHub startet oft einige Minuten später).
+                            # An Spieltagen prüft ein Lauf jede Minute, bis der nächste übernimmt.
   workflow_dispatch:         # zum Testen: im Reiter „Actions“ von Hand starten
 
 permissions:
   contents: write            # nur für das Wachhalten (siehe letzter Schritt)
+  actions: read              # send.mjs schaut nach, ob der nächste Lauf schon wartet
 
 concurrency:
   group: push
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   senden:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +34,7 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          GITHUB_TOKEN: ${{ github.token }}
       - if: steps.send.outputs.changed == 'true'
         uses: actions/cache/save@v4
         with:

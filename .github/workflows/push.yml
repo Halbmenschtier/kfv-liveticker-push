@@ -1,7 +1,7 @@
 name: Push-Nachrichten
 on:
   schedule:
-    - cron: '*/5 * * * *'   # alle 5 Minuten (GitHub startet oft einige Minuten später).
+    - cron: '*/5 * * * *'   # alle 5 Minuten (GitHub startet oft einige Minuten später, manchmal auch länger nicht).
                             # An Spieltagen prüft ein Lauf jede Minute, bis der nächste übernimmt.
   workflow_dispatch:         # zum Testen: im Reiter „Actions“ von Hand starten
 
